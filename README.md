@@ -68,8 +68,9 @@ KDE Plasma 6 workstation.
 - **Commands**: 11 research workflows under `/feynman-*` (`deepresearch`, `lit`,
   `review`, `audit`, `replicate`, `recipe`, `compare`, `draft`, `autoresearch`,
   `summarize`, `log`).
-- **Skills**: `consume-plans`, `review-agent-config`, `fedora-kde`,
-  `fedora-kde-crash-collector` plus the research bundle (`alpha-research`,
+- **Skills**: `consume-plans`, `codebase-research`, `review-agent-config`,
+  `fedora-kde`, `fedora-kde-crash-collector` plus the research bundle
+  (`alpha-research`,
   `deep-research`, `literature-review`, `paper-writing`, `paper-code-audit`,
   `pdf-explore`, `replication`, `ml-training-recipe`, `source-comparison`,
   `research-review`, `autoresearch`, `eli5`, `docker`, `preview`, `session-log`,
