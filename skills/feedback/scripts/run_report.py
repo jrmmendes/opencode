@@ -84,6 +84,15 @@ def main(argv=None):
         index_path = Path(args.home).expanduser() / "runs" / "index.jsonl"
         if prompt_only and prompt_repeat_guard(index_path, args.fix_file):
             raise SystemExit(f"fix prompt-only repetido para {args.fix_file} em 5 runs; corrija o mecanismo")
+    try:
+        cost = subprocess.run(
+            [sys.executable, str(HERE / "harness_cost.py"), "--config", str(Path("~/.config/opencode").expanduser()), "--json"],
+            capture_output=True, text=True, timeout=30,
+        )
+        if cost.returncode == 0:
+            data["harness"] = json.loads(cost.stdout)["totals"]
+    except Exception:
+        pass
     data["system_fix"] = fix
     data["recorded_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -100,10 +109,15 @@ def main(argv=None):
     row = {k: data[k] for k in (
         "run", "recorded_at", "goal", "targets", "declared_by",
         "steps", "target_share", "paperwork_share", "tokens",
-        "context_reload_ratio", "tokens_per_target_step", "anomalies", "system_fix",
+        "context_reload_ratio", "tokens_per_target_step", "anomalies", "harness", "system_fix",
     )}
-    with (runs / "index.jsonl").open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    index = runs / "index.jsonl"
+    keep = []
+    if index.exists():
+        keep = [ln for ln in index.read_text().splitlines()
+                if ln.strip() and json.loads(ln).get("run") != row["run"]]
+    keep.append(json.dumps(row, ensure_ascii=False))
+    index.write_text("\n".join(keep) + "\n", encoding="utf-8")
     print(f"wrote {path}")
     return 0
 

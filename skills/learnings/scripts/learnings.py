@@ -31,7 +31,10 @@ SCOPES = {"global": "g", "repo": "r"}
 METRICS = {
     "target_share", "paperwork_share", "context_reload_ratio",
     "tokens_per_target_step", "steps", "steps_target", "steps_paperwork",
+    "wrapper_skills", "steps_without_cap", "autoinvoke_skills", "dup_blocks",
+    "always_on_est_tokens",
 }
+HARNESS_METRICS = {"wrapper_skills", "steps_without_cap", "autoinvoke_skills", "dup_blocks", "always_on_est_tokens"}
 OPS = {">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b, ">": lambda a, b: a > b, "<": lambda a, b: a < b, "==": lambda a, b: a == b}
 RUN_RE = re.compile(r"^(ses_[A-Za-z0-9]+)@(\d+)$")
 KILL_RE = re.compile(r"^ko_when\s+(\w+)\s*(>=|<=|>|<|==)\s*([0-9.]+)\s+for\s+(\d+)runs?$")
@@ -255,6 +258,8 @@ def value_of(row, metric):
         "steps_paperwork": steps.get("paperwork"),
     }
     val = mapping.get(metric)
+    if val is None and metric in HARNESS_METRICS:
+        val = (row.get("harness") or {}).get(metric)
     return None if val is None else float(val)
 
 

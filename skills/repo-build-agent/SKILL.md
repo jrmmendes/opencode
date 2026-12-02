@@ -1,6 +1,6 @@
 ---
 name: repo-build-agent
-description: Levanta as convenções do repositório atual (stack, comandos de build/test/lint, layout, estilo, restrições, critérios de aceite) por entrevista one-question-at-a-time e gera o agente `build-local` em `.opencode/agents/build-local.md`, sob medida para o repo. Use quando o usuário pedir um agente de execução local do projeto ("crie um build para este repo") ou quando o repo não tiver executor com as convenções dele. NÃO use para implementar tarefas nem para editar o `build` global.
+description: Levanta as convenções do repo (stack, comandos de build/test/lint, layout, estilo, limites) por entrevista one-question-at-a-time e gera o agente `build-local` em `.opencode/agents/build-local.md`. Use quando pedirem um executor local do repo ou quando o repo não tiver um com as convenções dele. NÃO implementa tarefas nem edita o `build` global.
 ---
 
 # repo-build-agent — agente `build` local sob medida

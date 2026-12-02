@@ -10,7 +10,7 @@ Run research code inside Docker containers while Feynman stays on the host. The 
 
 ## When to use
 
-- User selects "Docker Sandbox" as the execution environment in `/replicate` or `/autoresearch`
+- User selects "Docker Sandbox" as the execution environment in `/feynman-replicate` or `/feynman-autoresearch`
 - Running untrusted code from a paper's repository
 - Experiments that install packages or modify system state
 - Any time the user asks to run research code safely or isolated for a Feynman workflow
@@ -62,7 +62,7 @@ docker run --rm --gpus all -v "$(pwd)":/workspace -w /workspace pytorch/pytorch:
 
 ## Persistent containers
 
-For iterative experiments (like `/autoresearch`), create a named container instead of `--rm`. Choose a descriptive name based on the experiment:
+For iterative experiments (like `/feynman-autoresearch`), create a named container instead of `--rm`. Choose a descriptive name based on the experiment:
 
 ```bash
 docker create --name <name> -v "$(pwd)":/workspace -w /workspace python:3.11 tail -f /dev/null

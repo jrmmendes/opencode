@@ -12,7 +12,10 @@ permissions:
     resource: "*"
     effect: deny
   - action: shell
-    resource: "python3 */skills/learnings/scripts/learnings.py *"
+    resource: "python3 *learnings.py *"
+    effect: allow
+  - action: shell
+    resource: "cd *learnings* && python3 *learnings.py *"
     effect: allow
   - action: glob
     resource: "*"
@@ -75,6 +78,9 @@ Interpretação dos exit codes:
 - `3` evidência não encontrada → devolva o candidato como rejeitado
 - `4` orçamento estourado → pare e reporte
 - `5` lock → tente uma vez, depois reporte
+
+O shell deste agente aceita **apenas** comandos que começam com `python3 .../learnings.py`
+(ou `cd <dir> && python3 .../learnings.py`). Não use `bash -lc`, pipes ou `&&` extra.
 
 Antes de gravar, rode `learnings.py lint --home .feedbacks`. Depois de gravar,
 devolva **apenas**: linhas aceitas (id + claim), linhas rejeitadas (motivo), e o

@@ -1,6 +1,6 @@
 ---
 name: review-agent-config
-description: Audita a configuração de um agente do OpenCode (prompt, modo, permissões, shell, MCP) contra o uso real registrado no banco de sessões e propõe ajustes de menor privilégio com evidências. Use ONLY quando pedirem revisão/auditoria de agente, investigar por que um agente delega pouco, investiga demais ou falha por permissão, ou revisar as permissões do Orchestrator/Plan/Build. Não use para code review de aplicação.
+description: Audita a config de um agente do OpenCode (prompt, modo, permissões, shell, MCP) contra o uso real no banco de sessões e propõe ajustes de menor privilégio com evidência. Use ONLY para revisar/auditar agente, entender delegação baixa ou falha por permissão, ou revisar permissões do Orchestrator/Plan/Build. Não use para code review.
 ---
 
 # Revisão de configuração de agente
@@ -95,6 +95,10 @@ O script só lê (`mode=ro`). Como interpretar:
 | subagente falha por pergunta dispensada | `question` em subagente | re-despachar com a decisão tomada e "não pergunte de novo" |
 | prompt read-only, permissão ampla | inconsistência | alinhar permissão ao papel (o menor privilégio vence) |
 | ferramenta built-in nunca usada e sem propósito | superfície desnecessária | `deny`/`ask` para reduzir distração |
+| revisor/verificador com `edit: allow *` | revisor escreve no artefato que revisa | `edit: deny *` + `allow **/*.verifier.md` |
+| revisor com `shell: ask` ou `allow` | pode mutar via shell | `shell: deny *` |
+| agente sem `steps` | custo por turno sem teto | `steps:` proporcional (orquestrador 12, revisores 30–40) |
+| `edit` liberado em `.feedbacks/LEARNINGS*` | fura o gate da memória | `deny` global, no fim da lista |
 
 ## 4. Editar (menor privilégio)
 
@@ -125,6 +129,9 @@ git -C ~/.config/opencode diff --stat
 
 - O checker é YAML estrito: `description:` com `": "` não citado falha nele
   (o OpenCode tolera, mas vale corrigir com aspas).
+- Rode também `python3 ~/.config/opencode/skills/feedback/scripts/lint_agents.py`
+  (schema V2, ações válidas, `steps` onde é exigido, revisores read-only) e
+  `harness_drift.py` (duplicação).
 - Se gerar relatório/plano em Markdown, abra com a tool `MDPreview` — nunca
   `md-preview` via bash.
 - **Não** peça restart: o V2 recarrega agentes e permissões sozinho (use `/reload` para forçar).

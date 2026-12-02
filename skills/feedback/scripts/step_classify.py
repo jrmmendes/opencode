@@ -170,12 +170,23 @@ def main(argv=None):
     targets = args.targets or []
     declared_by = "arg" if targets else "derived"
     if not targets:
+        import os
+        paths = []
         for p in parts:
             if p["tool"] in {"edit", "write", "patch"}:
                 path = norm_path(path_of(p), root_dir)
                 if path and not re.search(r"(^|/)(\.plans|\.feedbacks)/", path):
-                    targets.append(path)
-        targets = targets[:5]
+                    paths.append(path)
+        if len(paths) > 3 and root_dir and all(os.path.isabs(x) is False for x in paths[:1]):
+            common = os.path.commonpath([os.path.dirname(x) or "." for x in paths])
+            if common and common != ".":
+                targets = [f"{common}/**"]
+        if not targets:
+            seen = []
+            for path in paths:
+                if path not in seen:
+                    seen.append(path)
+            targets = seen[:10]
 
     counts, steps, first_subagent = classify(parts, rules, root_dir, targets)
     total = sum(counts.values())

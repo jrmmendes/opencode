@@ -25,7 +25,9 @@ KDE Plasma 6 workstation.
 - `commands/` — slash commands as Markdown templates (auto-loaded from
   `~/.config/opencode/commands/*.md`), e.g. `/feynman-deepresearch`.
 - `skills/` — on-demand procedures as `SKILL.md` files (`.plans/` consumption,
-  Fedora/KDE customization, research workflows ported from Feynman).
+  Fedora/KDE customization, research workflows, harness memory/audit).
+- `.feedbacks/` — run records (`runs/`), reports (`local/`, `global/`) and the
+  gated `LEARNINGS.md` (+ archive).
 - `plugins/` — V2 plugins that register custom tools (`@opencode/plugin`):
   `md-preview/` exposes `MDPreview` (wraps the `md-preview` CLI) and
   `terminal-e2e/` exposes `TerminalE2E` (drives interactive programs in a real pty).
@@ -48,7 +50,7 @@ KDE Plasma 6 workstation.
   design workspace for generating/refining HTML, JSX, CSS, SVG and decks.
 - **Agents**: orchestrator, design, harness, widget, debug, linux, interrogatory,
   plan-zed, reverse, doc, ask, lgtv and the research set (feynman + researcher,
-  writer, verifier, reviewer) — see below.
+  writer, verifier, reviewer, prover, scribe) — see below.
 - **Orchestrator**: delegation-first. It delegates every investigation to
   subagents (`explore` for repo mapping) via `subagent`, in parallel when possible, and
   only reads `.plans/` or a single explicitly-pointed file itself. Playwright,
@@ -65,18 +67,36 @@ KDE Plasma 6 workstation.
   Markdown?" after persisting the plan, and opens it with `MDPreview` (`Sim`).
   The Orchestrator asks the same **by default** whenever `plan-zed`/`interrogatory`
   returns a plan without a preview URL.
-- **Commands**: 11 research workflows under `/feynman-*` (`deepresearch`, `lit`,
-  `review`, `audit`, `replicate`, `recipe`, `compare`, `draft`, `autoresearch`,
-  `summarize`, `log`).
-- **Skills**: `consume-plans`, `codebase-research`, `review-agent-config`,
-  `fedora-kde`, `fedora-kde-crash-collector` plus the research bundle
-  (`alpha-research`,
-  `deep-research`, `literature-review`, `paper-writing`, `paper-code-audit`,
-  `pdf-explore`, `replication`, `ml-training-recipe`, `source-comparison`,
-  `research-review`, `autoresearch`, `eli5`, `docker`, `preview`, `session-log`,
-  `session-search`).
+- **Commands**: 12 entries — 11 research workflows under `/feynman-*`
+  (`deepresearch`, `lit`, `review`, `audit`, `replicate`, `recipe`, `compare`,
+  `draft`, `autoresearch`, `summarize`, `log`) plus `/feedback`.
+- **Skills** (17, loaded on demand): harness (`feedback`, `learnings`,
+  `review-agent-config`, `independent-review`), repo/workflow (`consume-plans`,
+  `codebase-research`, `repo-build-agent`, `github-release`), research
+  (`alpha-research`, `pdf-explore`, `eli5`, `docker`, `preview`,
+  `session-search`), desktop (`fedora-kde`, `fedora-kde-crash-collector`,
+  `lgtv`).
 - **Markdown preview**: every agent opens Markdown through the `MDPreview` tool
   (wraps `md-preview`), never via `shell`/`xdg-open`. See [Custom tools](#custom-tools).
+
+## Harness factory
+
+The system debugs itself; prompts are the last resort.
+
+| Principle | Mechanism |
+| --- | --- |
+| Learn only from evidence | `.feedbacks/LEARNINGS.md`, written only by `learnings.py` (`run` + `control` + `kill` per line); `edit` denied for every agent |
+| Self-debug after every run | `run_report.py` → `runs/<id>.json` with `target_share`, `tokens_per_target_step`, one `system_fix`; `step_rules.json` classifies target/analysis/paperwork |
+| Cost = steps × context | `harness_cost.py` (always-on bytes), `steps` caps per agent, pruned skills, no auto-loaded learnings |
+| Reviewers share nothing with writers | `verifier` → `reviewer` → `prover` (skill `independent-review`), each with its own permissions and cold input |
+| Code decides the mechanical part | `lint_agents.py`, `harness_drift.py`, `learnings.py`, permission gates, `steps` caps |
+
+Post-run routine (in `agents/harness.md`): `run_report` → `learnings reap` →
+`prune` → `lint` → `lint_agents` + `harness_drift`.
+
+**Anti-duplication rule**: a procedure lives in exactly one place, precedence
+`plugin > skill > command > agent`. `harness_drift.py` fails on wrapper skills
+("Run the `/...`"), skill/command similarity ≥ 0.6 and descriptions > 400 chars.
 
 ## AI agents
 
@@ -103,11 +123,14 @@ Agents are addressed by ID (the filename); V2 has no display label.
   API reference, docstrings).
 - `ask` — read-only question answering about a codebase, config or system, with
   `file:line` evidence.
-- `lgtv` — LG webOS TV control (multi-TV) via the `lgtv-*` skills.
+- `lgtv` — LG webOS TV control (multi-TV) via the `lgtv` skill.
 - `feynman` — research-first primary agent ported from Feynman (Pi): evidence
   discipline, `<slug>/` artifact layout, delegates to the research subagents.
-- `researcher`, `writer`, `verifier`, `reviewer` — research subagents used by
-  `feynman` (evidence gathering, drafting, citation verification, critique).
+- `researcher`, `writer`, `verifier`, `reviewer`, `prover` — research subagents
+  used by `feynman` (evidence gathering, drafting, citation patch, cold review,
+  proof replay). `verifier` writes only `*.verifier.md`; `reviewer` writes
+  nothing; `prover` reexecutes numbers and reports exit codes.
+- `scribe` — the only writer of `.feedbacks/LEARNINGS.md` (via `learnings.py`).
 
 ## Custom tools
 

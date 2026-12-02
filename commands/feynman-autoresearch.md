@@ -55,6 +55,6 @@ When reporting results, include every configuration tried from `autoresearch.jso
 
 ## Subcommands
 
-- `/autoresearch <text>` — start or resume the loop
-- `/autoresearch off` — stop the loop, keep data
-- `/autoresearch clear` — delete all state and start fresh
+- `/feynman-autoresearch <text>` — start or resume the loop
+- `/feynman-autoresearch off` — stop the loop, keep data
+- `/feynman-autoresearch clear` — delete all state and start fresh

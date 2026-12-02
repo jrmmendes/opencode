@@ -1,63 +1,121 @@
 {
   "version": 1,
   "comment": "Regras ordenadas de classificacao de steps. Primeiro match vence. Editavel sem tocar em codigo.",
-  "default_targets": ["src/**", "tests/**", "test/**", "app/**", "lib/**", "pkg/**", "cmd/**", "internal/**"],
+  "default_targets": [
+    "src/**",
+    "tests/**",
+    "test/**",
+    "app/**",
+    "lib/**",
+    "pkg/**",
+    "cmd/**",
+    "internal/**"
+  ],
   "rules": [
     {
       "id": "target-edit",
       "category": "target",
-      "tool": ["edit", "write", "patch"],
+      "tool": [
+        "edit",
+        "write",
+        "patch"
+      ],
       "path_in_targets": true
     },
     {
       "id": "target-shell",
       "category": "target",
-      "tool": ["shell"],
+      "tool": [
+        "shell"
+      ],
       "command_regex": "^(pytest|python3? -m (pytest|unittest)|bun( run)? test|npm( run)? test|make( |$)|go test|cargo (test|build)|ruff( |$)|mypy( |$)|tsc( |$)|opencode api|opencode service|bun run build|npm run build)"
     },
     {
       "id": "paperwork-state-path",
       "category": "paperwork",
-      "tool": ["edit", "write", "patch"],
+      "tool": [
+        "edit",
+        "write",
+        "patch"
+      ],
       "path_regex": "(^|/)(\\.plans|\\.feedbacks|node_modules)/|^\\.git/"
     },
     {
       "id": "paperwork-failed",
       "category": "paperwork",
-      "tool": ["shell", "edit", "write", "patch", "read"],
+      "tool": [
+        "shell",
+        "edit",
+        "write",
+        "patch",
+        "read"
+      ],
       "status_regex": "^(error|aborted|rejected)$",
       "error_regex": "(?i)(permission|denied|rejected|aborted|dismissed)"
     },
     {
       "id": "paperwork-noise-shell",
       "category": "paperwork",
-      "tool": ["shell"],
+      "tool": [
+        "shell"
+      ],
       "command_regex": "^(cd|echo|printf|true|false|date|pwd|which|command -v|sleep|cat( |$)|head( |$)|tail( |$)|wc( |$))"
     },
     {
       "id": "paperwork-preview",
       "category": "paperwork",
-      "tool": ["MDPreview"]
+      "tool": [
+        "MDPreview"
+      ]
     },
     {
       "id": "paperwork-question",
       "category": "paperwork",
-      "tool": ["question"]
+      "tool": [
+        "question"
+      ]
     },
     {
       "id": "analysis-investigate",
       "category": "analysis",
-      "tool": ["read", "grep", "glob", "webfetch", "websearch", "execute"]
+      "tool": [
+        "read",
+        "grep",
+        "glob",
+        "webfetch",
+        "websearch",
+        "execute"
+      ]
+    },
+    {
+      "id": "analysis-writes",
+      "category": "analysis",
+      "tool": [
+        "edit",
+        "write",
+        "patch"
+      ]
+    },
+    {
+      "id": "analysis-skill",
+      "category": "analysis",
+      "tool": [
+        "skill"
+      ]
     },
     {
       "id": "analysis-subagent",
       "category": "analysis",
-      "tool": ["subagent"]
+      "tool": [
+        "subagent"
+      ]
     },
     {
       "id": "analysis-shell",
       "category": "analysis",
-      "tool": ["shell"]
+      "tool": [
+        "shell"
+      ]
     }
   ],
   "repeats": {

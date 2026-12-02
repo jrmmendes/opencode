@@ -1,6 +1,6 @@
 ---
 name: feedback
-description: Transforma sessões do OpenCode em sinais acionáveis (contexto, instrução, workflow, falha) e relatórios em `.feedbacks/`, no escopo local (sessão atual + subagentes) ou global (harness: skills, agentes, comandos, permissões). Use quando pedirem "o que deu errado nesta sessão", "como estou usando o harness", retrospectiva de sessão, ou para transformar atrito recorrente em mudança de prompt/skill/permissão. NÃO use para auditoria fina de permissões de um agente (use `review-agent-config`), busca de transcrições antigas (`session-search`) ou diário do trabalho de pesquisa (`session-log`).
+description: Transforma sessões do OpenCode em sinais acionáveis e relatórios em `.feedbacks/` (local: sessão + subagentes; global: harness). Use para "o que deu errado nesta sessão", "como estou usando o harness", retrospectiva, ou para virar atrito recorrente em mudança de prompt/skill/permissão. NÃO use para permissões (`review-agent-config`), transcrições (`session-search`) ou diário (`/feynman-log`).
 ---
 
 # Feedback — flywheel local e global
@@ -16,7 +16,7 @@ despejar transcrição e sem inventar número. O scan é determinístico; a reda
 | Conta tools, erros, skills, comandos, subagentes, tokens | Não copia corpo de mensagem nem output de tool |
 | Detecta 4 famílias de sinais com `seq` + trecho redigido | Não decide sozinho o que aplicar |
 | Mantém estado incremental por fingerprint | Não audita permissões em detalhe |
-| Gera relatório local (append-only) e global (snapshot) | Não substitui `session-search`/`session-log` |
+| Gera relatório local (append-only) e global (snapshot) | Não substitui `session-search`/`/feynman-log` |
 
 ## Quando usar
 
@@ -32,7 +32,7 @@ despejar transcrição e sem inventar número. O scan é determinístico; a reda
   permissões.
 - **`session-search`** — você precisa do conteúdo de uma sessão antiga. O
   `feedback` só devolve contagens e trechos ≤160 chars.
-- **`session-log`** — você quer registrar o resultado do trabalho de pesquisa.
+- **`/feynman-log`** — você quer registrar o resultado do trabalho de pesquisa.
   O `feedback` registra melhoria de processo, não descoberta.
 
 ## Pré-requisitos
