@@ -11,7 +11,7 @@ Derive a short slug from the topic: lowercase, hyphenated, no filler words, at m
 Every run must leave these files on disk:
 - `<slug>/outputs/.plans/<slug>.md`
 - `<slug>/outputs/.drafts/<slug>-draft.md`
-- `<slug>/outputs/.drafts/<slug>-cited.md`
+- `<slug>/outputs/.drafts/<slug>-draft.verifier.md`
 - `<slug>/outputs/<slug>.md` or `<slug>/papers/<slug>.md`
 - `<slug>/outputs/<slug>.provenance.md` or `<slug>/papers/<slug>.provenance.md`
 
@@ -89,36 +89,36 @@ Before citation, sweep the draft:
 If direct search/no researcher subagents was chosen:
 - Do citation yourself.
 - Verify reachable HTML/doc URLs with available fetch/search tools.
-- Copy or rewrite `<slug>/outputs/.drafts/<slug>-draft.md` to `<slug>/outputs/.drafts/<slug>-cited.md` with inline citations and a Sources section.
+- Write `<slug>/outputs/.drafts/<slug>-draft.verifier.md` with inline citations and a Sources section, leaving `<slug>-draft.md` untouched.
 - Do not spawn the `verifier` subagent for simple direct-search runs.
 
 If researcher subagents were used, run the `verifier` agent after the draft exists. This step is mandatory and must complete before any reviewer runs. Do not run the `verifier` and `reviewer` in the same parallel `subagent` call.
 
 Use this call shape:
 
-`subagent({ agent: "verifier", description: "Cite draft", prompt: "Add inline citations to <slug>/outputs/.drafts/<slug>-draft.md using the research files as source material. Verify every URL. Write the complete cited brief to <slug>/outputs/.drafts/<slug>-cited.md." })`
+`subagent({ agent: "verifier", description: "Cite draft", prompt: "Add inline citations to <slug>/outputs/.drafts/<slug>-draft.md using the research files as source material. Verify every URL. Write ONLY <slug>/outputs/.drafts/<slug>-draft.verifier.md and list removals under '## Removed'. Do not edit the draft." })`
 
-Wait for the verifier's result before review; a background launch is not a result. Verify on disk that `<slug>/outputs/.drafts/<slug>-cited.md` exists. If it is missing, use the returned output reference to find the cited file and copy it there.
+Wait for the verifier's result before review; a background launch is not a result. Verify on disk that `<slug>/outputs/.drafts/<slug>-draft.verifier.md` exists. If it is missing, use the returned output reference to find the file; never rename the original draft.
 
 ## Step 6: Review
 
 If direct search/no researcher subagents was chosen:
-- Review the cited draft yourself.
+- Review the verifier copy yourself.
 - Write `<slug>/outputs/.drafts/<slug>-verification.md` with FATAL / MAJOR / MINOR findings and the checks performed.
 - Fix FATAL issues before delivery.
 - Do not spawn the `reviewer` subagent for simple direct-search runs.
 
-If researcher subagents were used, only after `<slug>/outputs/.drafts/<slug>-cited.md` exists, run the `reviewer` agent against it.
+If researcher subagents were used, only after `<slug>/outputs/.drafts/<slug>-draft.verifier.md` exists, run the `reviewer` agent against it. If the artifact states numbers or benchmarks, also dispatch `prover` with the explicit claim list and require command + exit code per claim.
 
 Use this call shape:
 
-`subagent({ agent: "reviewer", description: "Verify cited draft", prompt: "Verify <slug>/outputs/.drafts/<slug>-cited.md. Flag unsupported claims, logical gaps, single-source critical claims, and overstated confidence. This is a verification pass, not a peer review. Write findings to <slug>/outputs/.drafts/<slug>-verification.md." })`
+`subagent({ agent: "reviewer", description: "Cold review", prompt: "Read cold and verify <slug>/outputs/.drafts/<slug>-draft.verifier.md. Flag unsupported claims, logical gaps, single-source critical claims, and overstated confidence. This is a verification pass, not a peer review. Write findings to <slug>/outputs/.drafts/<slug>-verification.md." })`
 
 Read the reviewer's returned result and the verification file before proceeding. If the reviewer flags FATAL issues, fix them before delivery and run one more review pass. Note MAJOR issues in Open Questions. Accept MINOR issues.
 
-When applying reviewer fixes, do not issue one giant `edit` tool call with many replacements. Use small localized edits only for 1-3 simple corrections. For section rewrites, table rewrites, or more than 3 substantive fixes, read the cited draft and write a corrected full file to `<slug>/outputs/.drafts/<slug>-revised.md` instead.
+When applying reviewer fixes, do not issue one giant `edit` tool call with many replacements. Use small localized edits only for 1-3 simple corrections. For section rewrites, table rewrites, or more than 3 substantive fixes, read the verifier copy and write a corrected full file to `<slug>/outputs/.drafts/<slug>-revised.md` instead.
 
-The final candidate is `<slug>/outputs/.drafts/<slug>-revised.md` if it exists; otherwise it is `<slug>/outputs/.drafts/<slug>-cited.md`.
+The final candidate is `<slug>/outputs/.drafts/<slug>-revised.md` if it exists; otherwise it is `<slug>/outputs/.drafts/<slug>-draft.verifier.md`.
 
 ## Step 7: Deliver
 

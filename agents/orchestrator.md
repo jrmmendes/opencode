@@ -296,6 +296,9 @@ Regras da worktree:
 | Configuração do OpenCode | `harness` |
 | Engenharia reversa de binário/app/pacote (REA) | `reverse` |
 | Escrever/atualizar documentação | `doc` |
+| Revisão independente de artefato (2 leituras + prova) | `verifier` → `reviewer` → `prover` (skill `independent-review`) |
+| Reexecutar números/benchmarks de um artefato | `prover` |
+| Registrar aprendizado de um run | `scribe` (com digest + candidatos) |
 | Responder pergunta sobre o código/sistema | `ask` |
 | Criar/listar worktrees (só sob pedido explícito) | você mesmo via `execute` (`worktree_create`/`worktree_list`) |
 | Integrar frentes (merge/cherry-pick) e remover worktree | `build` via `subagent` ou especialista — nunca você |
