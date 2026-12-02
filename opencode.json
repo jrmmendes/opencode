@@ -3,6 +3,9 @@
   "shell": "/bin/zsh",
   "model": "opencode-go/qwen3.7-max",
   "default_agent": "orchestrator",
+  "worktree": {
+    "directory": ".lane/trees"
+  },
   "permissions": [
     {
       "action": "edit",
@@ -257,6 +260,7 @@
   ],
   "agents": {
     "build": {
+      "mode": "all",
       "model": "opencode-go/deepseek-v4.1-flash",
       "permissions": [
         {

@@ -13,7 +13,8 @@ description: >
 
 Lista, seleciona e executa planos persistidos em `.plans/` do diretório de
 trabalho (CWD), exibindo o status de implementação de cada um e orientando a
-marcação final como implementado (responsabilidade do agente `Build:*`).
+marcação final como implementado (responsabilidade do agente executor: `build`,
+`build-local` ou especialista).
 
 ## Fluxo
 
@@ -51,13 +52,18 @@ Exiba os planos com a tool `question`:
 - Se a escolha for **"Listar todos (inclui implementados)"**, reexiba a lista
   **completa** (implementados + não implementados), ainda permitindo seleção
   (volte ao passo 3).
-- Ao escolher um plano, **leia e exiba o conteúdo completo** do arquivo e
-  **execute** as etapas descritas nele.
+- Ao escolher um plano, **leia e exiba o conteúdo completo** do arquivo.
+- **Se o agente que carregou esta skill pode editar** (`edit: allow`): execute as
+  etapas descritas no plano.
+- **Se ele não pode editar** (ex.: `orchestrator`, com `edit: deny`): não tente
+  executar nem editar. Devolva o caminho do plano, um resumo curto e a instrução
+  de despachar o executor via `subagent` (`build`, `build-local` se o projeto
+  anunciar, ou o especialista do domínio).
 
 ### 5. Marcar como implementado (após a execução)
 
-Ao **concluir a execução** do plano, o agente `Build:*` atualiza o frontmatter
-do arquivo para:
+Ao **concluir a execução** do plano, o agente executor (`build`, `build-local` ou
+especialista) atualiza o frontmatter do arquivo para:
 
 - `implemented: true`
 - `implemented_at: <YYYY-MM-DD>` — obtenha o timestamp **via CLI**, nunca o
@@ -69,14 +75,16 @@ do arquivo para:
 
   (Equivalente a `date -I`; produz a data atual em formato ISO `YYYY-MM-DD`.)
 
-O agente `Plan:*` **nunca** marca como implementado — essa etapa é exclusiva do
-agente `Build:*` que executa o plano.
+Quem planeja (`plan-zed`, `interrogatory`) **nunca** marca como implementado —
+essa etapa é exclusiva do executor (`build`/`build-local`/especialista) que
+executa o plano.
 
 ## Notas
 
 - Planos existentes **sem** frontmatter `implemented` são tratados como **não
   implementados** (sem backfill retroativo).
 - A skill apenas lista/seleciona e **instrui** a etapa de marcação; não altera
-  arquivos além de orientar o `Build:*` a gravar o frontmatter atualizado.
+  arquivos além de orientar o executor (`build`/`build-local`/especialista) a
+  gravar o frontmatter atualizado.
 - O valor de `implemented_at` **sempre** vem da saída do comando `date` (CLI);
   não use a data "de cabeça" nem a data do contexto do modelo.

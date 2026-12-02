@@ -33,9 +33,13 @@ Pergunte com a tool `question`:
   - `interrogatory` — entrevista para levantar requisitos.
   - `Não` — executar direto, sem plano.
 
-**Se escolher `plan-zed` ou `plan`:** despache como subagente via `subagent` (são
-`mode: all`), passando o pedido original + o contexto que você já tem, e devolva
-o plano ao usuário.
+**Se escolher `plan-zed`:** despache como subagente via `subagent` (`mode: all`),
+passando o pedido original + o contexto que você já tem, e devolva o plano ao
+usuário.
+
+**Se escolher `plan`:** é o embutido `mode: primary`, então NÃO entra em
+`subagent` — oriente o usuário a trocar para o agente principal com **Tab** e
+encerre sem executar.
 
 **Se escolher `interrogatory`:** a entrevista é interativa, então NÃO
 despache via `subagent`. Oriente o usuário a trocar para o agente principal com

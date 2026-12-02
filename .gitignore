@@ -36,8 +36,12 @@ service.json
 # Planos são estado local (consumidos pela skill `consume-plans`); nunca versionar
 .plans/
 
+# Worktrees de trabalho paralelo (`worktree.directory` = .lane/trees)
+.lane/
+
 # Feedback local/global (skill `feedback`)
 # Versiona só o log curado e o README; estado e relatórios são locais.
 .feedbacks/*
 !.feedbacks/README.md
 !.feedbacks/LEARNINGS.md
+.playwright-mcp/

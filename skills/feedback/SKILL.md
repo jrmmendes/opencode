@@ -57,6 +57,39 @@ Scripts:
 | `session_scan.py` | sessão(ns) → digest JSON com contagens e sinais |
 | `feedback_state.py` | status/select/commit/rebuild/prune + lock + escrita atômica |
 | `render_report.py` | digest → esqueleto Markdown determinístico |
+| `step_classify.py` | classifica cada tool step em `target`/`analysis`/`paperwork`/`unknown` (regras em `step_rules.json`) |
+| `run_report.py` | run classificado → `.feedbacks/runs/<id>.json` + `index.jsonl`, com no máximo uma `system_fix` |
+| `harness_cost.py` | custo always-on em bytes: `AGENTS.md` + system de agente + descrições de skill + duplicações |
+
+## Classificação de steps (o que o relatório não contava)
+
+Contagem por categoria é código, não julgamento. Regras em `step_rules.json`
+(primeiro match vence); repetição de leitura e `git` a partir da 3ª viram
+`paperwork`.
+
+```bash
+# leitura
+python3 "$FB/step_classify.py" --session ses_x [--targets 'src/**' 'tests/**']
+# grava .feedbacks/runs/ses_x.json e appenda index.jsonl
+python3 "$FB/run_report.py" --session ses_x --apply \
+  --fix-type permission --fix-file opencode.json --fix-summary "..."
+```
+
+- `target` = edit/write em `targets`, shell de teste/build, subagent no alvo.
+- `paperwork` = re-leitura, `.plans/`, ruído de shell, erro de permissão, preview.
+- Máximo **uma** `system_fix` por run; `agent-prompt` só com
+  `--no-mechanical-alternative` e nunca repetido no mesmo arquivo em 5 runs.
+- `target_share` e `tokens_per_target_step` são a série temporal do custo.
+
+## Custo always-on
+
+```bash
+python3 "$FB/harness_cost.py"            # legível
+python3 "$FB/harness_cost.py" --json > .feedbacks/baseline-$(date +%F).json
+```
+
+Serve de baseline: depois de podar skill/agente, o número tem de cair, não
+"parecer melhor".
 
 ## Detecção de escopo (sempre primeiro)
 
@@ -214,17 +247,10 @@ comandos** (top usados, nunca usados, skill abandonada), **Agentes e delegação
 
 ### `LEARNINGS.md`
 
-Log durável, curado, versionável. Máximo **5 entradas novas por run**; ≤2 linhas
-por entrada; dedupe por hash normalizado. Formato:
-
-```markdown
-- 2026-10-27 [global] [workflow] `explore` usado em 3/74 tasks; delegar varredura
-  antes de `read`. Evidência: ses_a, ses_b.
-```
-
-O skill **propõe** as entradas e só grava as aprovadas (`question: Gravar no
-LEARNINGS` / `Só no relatório`). Se já usou a única `question` no escopo, não
-grave sem pedido explícito.
+Não é escrito por esta skill. Toda linha de aprendizado passa pelo gate da
+skill `learnings` (`learnings.py add`), que exige `run` + `control` + `kill`.
+O `feedback` só **produz candidatos** (claim + evidência) e os entrega ao
+`scribe`. Ver `skills/learnings/SKILL.md`.
 
 ## Privacidade
 
