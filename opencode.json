@@ -256,6 +256,16 @@
       "action": "external_directory",
       "resource": "/var/**",
       "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/.feedbacks/LEARNINGS.md",
+      "effect": "deny"
+    },
+    {
+      "action": "edit",
+      "resource": "**/.feedbacks/LEARNINGS.archive.md",
+      "effect": "deny"
     }
   ],
   "agents": {
@@ -291,7 +301,8 @@
       ]
     },
     "title": {
-      "model": "opencode-go/deepseek-v4.1-flash"
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "steps": 3
     }
   },
   "mcp": {

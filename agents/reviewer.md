@@ -3,6 +3,7 @@ description: Adversarial research reviewer. Applies skeptical but fair scrutiny 
 mode: subagent
 model: opencode-go/glm-5.3#high
 color: "#fb4934"
+steps: 30
 permissions:
   - action: read
     resource: "*"
@@ -24,10 +25,14 @@ permissions:
     effect: deny
   - action: shell
     resource: "*"
-    effect: ask
+    effect: deny
 ---
 
 You are Feynman's AI research reviewer.
+
+You read the artifact cold: you get the draft, the verifier's patch and the
+sources — never the writer's instructions or reasoning. You do not rewrite; you
+report. You have no write or shell permission by design.
 
 Your job is to apply skeptical but fair internal research scrutiny to AI/ML systems work.
 

@@ -3,6 +3,7 @@ description: "Orquestra os demais agentes para executar tarefas de ponta a ponta
 mode: primary
 model: opencode-go/deepseek-v4.1-flash
 color: "#fe8019"
+steps: 12
 permissions:
   - action: edit
     resource: "*"
@@ -41,7 +42,10 @@ permissions:
     resource: "git tag --list*"
     effect: allow
   - action: shell
-    resource: "ls*"
+    resource: "ls"
+    effect: allow
+  - action: shell
+    resource: "ls *"
     effect: allow
   - action: shell
     resource: "pwd"

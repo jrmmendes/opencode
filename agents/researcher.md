@@ -3,12 +3,22 @@ description: Evidence-gathering subagent. Searches papers, web sources, repos, d
 mode: subagent
 model: opencode-go/deepseek-v4.1-flash#high
 color: "#83a598"
+steps: 40
 permissions:
   - action: read
     resource: "*"
     effect: allow
   - action: edit
     resource: "*"
+    effect: deny
+  - action: edit
+    resource: "research/**"
+    effect: allow
+  - action: edit
+    resource: "**/notes/**"
+    effect: allow
+  - action: edit
+    resource: "**/outputs/.drafts/*research*"
     effect: allow
   - action: shell
     resource: "*"
