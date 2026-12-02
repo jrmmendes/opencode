@@ -170,3 +170,25 @@ agent: build
 
 (prompt com $ARGUMENTS para entrada do usuário)
 ```
+
+## Rotina pós-run (não negociável)
+
+Ao terminar uma mudança de config, nesta ordem:
+
+1. `python3 skills/feedback/scripts/run_report.py --session <sid> --apply ...` —
+   registra o run com no máximo uma `system_fix`.
+2. `python3 skills/learnings/scripts/learnings.py reap --home .feedbacks --apply`
+3. `python3 skills/learnings/scripts/learnings.py prune --home .feedbacks --max-live 40 --apply`
+4. `python3 skills/learnings/scripts/learnings.py lint --home .feedbacks`
+5. `python3 skills/feedback/scripts/lint_agents.py` e
+   `python3 skills/feedback/scripts/harness_drift.py`
+
+Falha em 4/5 = run incompleto.
+
+**Fix mecânico antes de prompt.** Se o problema tem veredito determinístico
+(schema, contagem, permissão, cap, duplicação), a correção vai para
+script/plugin/permissão — não para a prosa de um agente. `agent-prompt` só com
+`--no-mechanical-alternative` e nunca repetido no mesmo arquivo em 5 runs.
+
+Aprendizado não se escreve à mão: candidatos → subagente `scribe` →
+`learnings.py add` (exige run + control + kill).

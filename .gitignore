@@ -44,4 +44,8 @@ service.json
 .feedbacks/*
 !.feedbacks/README.md
 !.feedbacks/LEARNINGS.md
+!.feedbacks/LEARNINGS.archive.md
+!.feedbacks/runs/
+.feedbacks/runs/*
+!.feedbacks/runs/README.md
 .playwright-mcp/
