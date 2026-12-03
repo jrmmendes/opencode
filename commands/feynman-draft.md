@@ -4,15 +4,22 @@ agent: feynman
 ---
 Write a paper-style draft for: $ARGUMENTS
 
-Derive a short slug from the topic (lowercase, hyphens, no filler words, ≤5 words). Use this slug for all files in this run.
+Load the `research-run` skill and follow its contract (slug, layout, plan-first, verification ladder). Kind: **paper**.
 
-Requirements:
-- Before writing, outline the draft structure: proposed title, sections, key claims to make, source material to draw from, and a verification log for the critical claims, figures, and calculations. Write the outline to `<slug>/outputs/.plans/<slug>.md`. Briefly summarize the outline to the user and continue immediately. Do not ask for confirmation or wait for a proceed response unless the user explicitly requested outline review.
-- Use the `writer` subagent when the draft should be produced from already-collected notes, then use the `verifier` subagent to produce `<draft>.verifier.md` (inline citations + verified Sources) and apply it yourself.
-- Include at minimum: title, abstract, problem statement, related work, method or synthesis, evidence or experiments, limitations, conclusion.
-- Use clean Markdown with LaTeX where equations materially help.
-- Follow the system prompt's provenance rules for all results, figures, charts, images, tables, benchmarks, and quantitative comparisons. If evidence is missing, leave a placeholder or proposed experimental plan instead of claiming an outcome.
-- Use Markdown tables for quantitative comparisons and Mermaid for architectures and pipelines. Plot only source-backed data, and save the plotting script next to the draft. Every figure or table needs provenance.
-- Before delivery, sweep the draft for any claim that sounds stronger than its support. Mark tentative results as tentative and remove unsupported numerics instead of letting the verifier discover them later.
-- Save exactly one draft to `<slug>/papers/<slug>.md`.
-- End with a `Sources` appendix with direct URLs for all primary references.
+## Specifics
+
+- Estrutura mínima: título, abstract, problema, trabalho relacionado, método ou
+  síntese, evidência/experimentos, limitações, conclusão.
+- `writer` só quando o draft nascer de notas já coletadas; você continua dono da
+  síntese e da aplicação do patch do `verifier`.
+- Tabela Markdown para comparações quantitativas; Mermaid para arquiteturas e
+  pipelines; gráfico só com dado rastreável + script salvo ao lado.
+- Toda figura/tabela precisa de provenance (URL, nota, artefato ou script).
+- Antes de entregar, varra o texto: afirmação mais forte que a evidência → rebaixe
+  ou remova; número sem fonte → TODO.
+
+## Entrega
+
+- `<slug>/papers/<slug>.md`, com apêndice `## Sources` (URLs primárias).
+- Verificação: `verifier` produz `<draft>.verifier.md`; `reviewer` antes da entrega
+  final quando o draft fizer claims de resultado.

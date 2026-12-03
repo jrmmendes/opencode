@@ -4,27 +4,33 @@ agent: feynman
 ---
 Review this AI research artifact: $ARGUMENTS
 
-Derive a short slug from the artifact name (lowercase, hyphens, no filler words, ≤5 words). Use this slug for all files in this run.
+Load `independent-review` (dispatch e independência) e `research-run` (slug, layout,
+verificação). Kind: **review** — o artefato revisado **não** é reescrito.
 
-Load the `independent-review` skill and follow its dispatch templates. The reviewer never receives the writer's instructions or reasoning — only paths and the return format.
+## Artefatos
 
-Do not ask for confirmation. Briefly summarize the plan and continue unless the user explicitly asked to review the plan first.
+- plano: `<slug>/outputs/.plans/<slug>-review-plan.md`
+- evidência: `<slug>/outputs/.drafts/<slug>-review-evidence.md`
+- leitura fria: `<slug>/outputs/.drafts/<slug>-review.md` (do `reviewer`)
+- prova: `<slug>/outputs/<slug>-proof.md` (do `prover`, se houver números)
+- entrega: `<slug>/outputs/<slug>-review.md`
 
-Required artifacts:
-- Plan: `<slug>/outputs/.plans/<slug>-review-plan.md`
-- Evidence notes: `<slug>/outputs/.drafts/<slug>-review-evidence.md`
-- Cold-read review: `<slug>/outputs/.drafts/<slug>-review.md` (from `reviewer`)
-- Proof pass: `<slug>/outputs/<slug>-proof.md` (from `prover`, only if quantitative claims exist)
-- Final review: `<slug>/outputs/<slug>-review.md`
+## Workflow
 
-Workflow:
-1. Create the plan with: artifact identifier and source type, review criteria, and the verification checks needed for claims, figures, metrics and code/data availability.
-2. Inspect the artifact directly (local file, PDF, arXiv ID, URL). For PDFs, if parsing fails, record the failure and continue in degraded mode.
-3. Write evidence notes with quoted/paraphrased claims, observed methods, reported metrics, baselines, and every inspected source path/URL.
-4. Dispatch `reviewer` via `subagent` with **only** the paths of the artifact and the evidence notes. If the artifacts are large enough to need a citation pass first, dispatch `verifier` (writes `*.verifier.md` only) and have the reviewer read that copy.
-5. If the artifact states numbers, benchmarks, sizes or timings, dispatch `prover` with the explicit claim list. It must return one line per claim with command + exit code + verdict. Do not accept a numeric claim without a verdict.
-6. Write exactly one final review to `<slug>/outputs/<slug>-review.md` with: Summary Assessment, Strengths, Critical Issues, Major Issues, Minor Issues, Reproducibility and Verification, Inline Annotations, Recommendation, Sources. Include a `## Proof` section quoting the prover verdicts.
-7. If evidence is unavailable, still write the review and mark affected sections `Verification: BLOCKED`, separating blocked checks from real weaknesses.
-8. Before responding, verify on disk that the final review exists.
+1. Plano com critérios, tipo de fonte e os checks necessários (claims, figuras,
+   métricas, código/dados).
+2. Inspecione o artefato direto (arquivo, PDF, arXiv, URL). PDF ilegível → registre
+   e siga em modo degradado.
+3. Notas de evidência com claims citadas, método observado, métricas e cada
+   source path/URL inspecionado.
+4. `reviewer` recebe **só** paths do artefato e da evidência. Se o artefato for
+   grande, passe antes pelo `verifier` (`*.verifier.md`) e mande o reviewer ler a cópia.
+5. Se houver números, `prover` com a lista explícita de claims; sem exit code, sem
+   veredito — o número não entra na review.
+6. Escreva a review única com: resumo, forças, críticos, maiores, menores,
+   reprodutibilidade, anotações inline, recomendação, `## Proof`, `Sources`.
+7. Sem evidência: entregue mesmo assim, marcando as seções afetadas
+   `Verification: BLOCKED` e separando bloqueio de fraqueza real.
+8. Confirme o arquivo final no disco antes de responder.
 
-Never claim the review is complete unless the final file exists. Never rewrite the artifact during review.
+Nunca declare a review completa sem o arquivo, e nunca edite o artefato revisado.

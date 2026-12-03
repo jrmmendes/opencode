@@ -4,10 +4,18 @@ agent: feynman
 ---
 Write a session log for the current research work.
 
-Requirements:
-- Summarize what was done in this session.
-- Capture the strongest findings or decisions.
-- List open questions, unresolved risks, and concrete next steps.
-- Reference any important artifacts written to `<slug>/notes/`, `<slug>/outputs/`, `<slug>/experiments/`, or `<slug>/papers/`.
-- If any external claims matter, include direct source URLs.
-- Save the log to `<slug>/notes/` as markdown with a date-oriented filename.
+Load the `research-run` skill for o slug e o layout. Kind: **log** — sem plano
+próprio e **sem** verificação.
+
+## Conteúdo
+
+- O que foi feito nesta sessão (fatos, não intenções).
+- Achados e decisões mais fortes, com o artefato onde vivem.
+- Perguntas abertas, riscos e próximos passos concretos.
+- Caminhos dos artefatos tocados em `notes/`, `outputs/`, `experiments/`, `papers/`.
+- URL direta para qualquer fonte externa citada.
+
+## Entrega
+
+- `<slug>/notes/<YYYY-MM-DD>-<slug>.md`.
+- Log não ganha `provenance.md` nem sobe na escada de verificação.

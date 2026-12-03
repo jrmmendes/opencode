@@ -4,35 +4,33 @@ agent: feynman
 ---
 Find implementable ML training recipes for: $ARGUMENTS
 
-Derive a short slug from the task (lowercase, hyphens, no filler words, ≤5 words). Use this slug for all files in this run.
+Load the `research-run` skill (slug, layout, plan-first, provenance). Kind: **quantitative**
+— números vão ao `prover`.
 
-## Required artifacts
+## 1. Pesquisar
 
-- `<slug>/outputs/.plans/<slug>-recipe.md`
-- `<slug>/outputs/.drafts/<slug>-recipe-research.md`
-- `<slug>/outputs/<slug>-recipe.md`
-- `<slug>/outputs/<slug>-recipe.provenance.md`
+- `researcher` quando o sweep paper/código for amplo; direto quando for estreito.
+- Comece por **evidência de resultado**, não por scripts de exemplo.
+- Para cada abordagem promissora, ligue o resultado observado à receita exata:
+  paper, benchmark, dataset, método, hiperparâmetros, compute, path de código, docs.
 
-## Workflow
+## 2. Validar
 
-1. **Plan** — Write `<slug>/outputs/.plans/<slug>-recipe.md` with the target task, benchmark or desired behavior, candidate source types, feasibility constraints, and a task ledger. Continue automatically after writing the plan.
-2. **Research** — Use the `researcher` subagent when the task needs a broad paper/code sweep. For narrow tasks, gather evidence directly. The research must start from evidence of results, not from example scripts alone.
-3. **Recipe extraction** — For each promising approach, link the observed result to the exact recipe that produced it. A useful entry has: paper or report, benchmark/result, dataset, training method, key hyperparameters, compute assumptions, implementation code path, and current docs.
-4. **Dataset validation** — Check whether each dataset is available, what splits/columns it exposes, and whether the format matches the method. If schema or availability was not directly checked, mark it `unverified`; do not imply it is usable.
-5. **Implementation grounding** — Find working code or official docs for the chosen training path. Prefer current official docs and actively maintained repos. Record exact file paths, function names, class names, and command patterns when available.
-6. **Synthesis** — Write `<slug>/outputs/.drafts/<slug>-recipe-research.md` first, then promote a concise final ranked brief to `<slug>/outputs/<slug>-recipe.md`.
-7. **Verification** — For any recipe you rank first, verify the key source URLs and the dataset/code availability before final delivery. If a source, dataset, or code path cannot be checked, keep it in the brief only with an explicit `blocked` or `unverified` label.
-8. **Provenance** — Write `<slug>/outputs/<slug>-recipe.provenance.md` with date, sources consulted, sources accepted/rejected, verification status, and artifact paths.
+- Dataset: disponibilidade, splits/colunas, licença, formato compatível. Não checado
+  = `unverified`, nunca "utilizável".
+- Código: prefira docs oficiais atuais e repos mantidos; registre arquivo, função,
+  classe e comando.
 
-## Required final shape
+## 3. Entregar
 
-The final brief must include:
+Brief em `<slug>/outputs/<slug>-recipe.md`, com notas em
+`.drafts/<slug>-recipe-research.md` e provenance ao lado. O brief tem:
 
-- **Recommendation:** the one recipe to try first and why.
-- **Ranked recipe table:** one row per candidate with paper/source, result, dataset, method, hyperparameters, compute, code/docs, and verification status.
-- **Dataset notes:** schema, split, size, license/access constraints when checked.
-- **Implementation plan:** minimal steps to run the top recipe.
-- **Known gaps:** missing code, inaccessible data, unclear hyperparameters, or benchmark mismatch.
-- **Sources:** URLs for every paper, repo, dataset, and doc page used.
+- **Recommendation** — a receita a tentar primeiro e por quê.
+- **Ranked table** — paper, resultado, dataset, método, hiperparâmetros, compute,
+  código/docs, status (`verified` / `unverified` / `blocked` / `inferred`).
+- **Dataset notes**, **Implementation plan** mínimo, **Known gaps**, **Sources**.
 
-Do not claim a method is state of the art, replicated, or production-ready unless the underlying checks prove it. Use `verified`, `unverified`, `blocked`, and `inferred` precisely.
+Não chame nada de state of the art, replicado ou pronto para produção sem o check
+que prove. `verifier` quando houver >5 fontes ou qualquer número; `prover` para os
+números que sustentam o ranking.

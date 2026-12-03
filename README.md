@@ -70,13 +70,15 @@ KDE Plasma 6 workstation.
   returns a plan without a preview URL.
 - **Commands**: 12 entries — 11 research workflows under `/feynman-*`
   (`deepresearch`, `lit`, `review`, `audit`, `replicate`, `recipe`, `compare`,
-  `draft`, `autoresearch`, `summarize`, `log`) plus `/feedback`.
-- **Skills** (17, loaded on demand): harness (`feedback`, `learnings`,
+  `draft`, `autoresearch`, `summarize`, `log`) plus `/feedback`. The research
+  commands are thin leaves: slug, artifact layout and the verification ladder
+  live once in the `research-run` skill.
+- **Skills** (18, loaded on demand): harness (`feedback`, `learnings`,
   `review-agent-config`, `independent-review`), repo/workflow (`consume-plans`,
   `codebase-research`, `repo-build-agent`, `github-release`), research
-  (`alpha-research`, `pdf-explore`, `eli5`, `docker`, `preview`,
-  `session-search`), desktop (`fedora-kde`, `fedora-kde-crash-collector`,
-  `lgtv`).
+  (`research-run` + `references/rlm.md`, `alpha-research`, `pdf-explore`, `eli5`,
+  `docker`, `preview`, `session-search`), desktop (`fedora-kde`,
+  `fedora-kde-crash-collector`, `lgtv`).
 - **Markdown preview**: every agent opens Markdown through the `MDPreview` tool
   (wraps `md-preview`), never via `shell`/`xdg-open`. See [Custom tools](#custom-tools).
 

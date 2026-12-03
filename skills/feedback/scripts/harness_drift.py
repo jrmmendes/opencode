@@ -96,6 +96,11 @@ def main(argv=None):
                 pairs.append((round(sim, 2), sid, cid))
                 issues.append(f"{sid} ~ {cid}: similaridade {sim:.2f} >= {SIMILARITY_LIMIT}")
 
+    # the research contract lives in skills/research-run; commands must not copy it
+    for cid, c in commands.items():
+        if "Derive a short slug" in c["body"] or "Derive a short slug" in c["body"].lower().title():
+            issues.append(f"{cid}: contrato de slug duplicado — vive em skills/research-run")
+
     # commands referenced by a skill that do not exist
     for sid, s in skills.items():
         for ref in set(CMD_REF_RE.findall(s["body"])):
