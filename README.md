@@ -102,9 +102,11 @@ Post-run routine (in `agents/harness.md`): `run_report` → `learnings reap` →
 
 Agents are addressed by ID (the filename); V2 has no display label.
 
-- `orchestrator` — delegation-first: breaks the request down, dispatches
-  subagents via `subagent` (in parallel when possible) and returns only the
-  synthesis. No edits, no verbose commands.
+- `orchestrator` — default agent, delegation-first: breaks the request down,
+  dispatches subagents via `subagent` (in parallel when possible) and returns
+  only the synthesis. Prompt kept at ~3 KB on purpose: routing lives in each
+  agent's `description`, and limits (`edit: deny`, MCP denied, `steps: 12`) are
+  enforced by permissions.
 - `design` — orchestrates the `open-design` MCP as the primary engine for
   visual/design work.
 - `harness` — edits this very config (agents, skills, commands, MCP, permissions).
