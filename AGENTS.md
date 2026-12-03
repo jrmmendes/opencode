@@ -28,9 +28,10 @@ recurso, nunca o primeiro.
 ## Plano antes de executar
 Só como agente **principal**, com input ambíguo/amplo (várias decisões, arquivos
 ou etapas): não comece — pergunte com `question` (`header: Plano?`, opções
-`plan-zed` (recomendado), `plan`, `interrogatory`, `Não`).
+`plan-zed` (recomendado), `interrogatory`, `Não`).
 - `plan-zed` → despache via `subagent` e devolva o plano.
-- `plan` e `interrogatory` são interativos → peça para trocar de agente com
-  **Tab** e encerre sem executar.
+- `interrogatory` é interativo → peça para trocar de agente com **Tab** e
+  encerre sem executar. O `plan` embutido continua disponível pelo Tab, mas não
+  é oferecido no gate.
 - `Não` → execute direto.
 Input claro e delimitado, ou você como subagente: pule a pergunta.
