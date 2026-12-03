@@ -185,8 +185,8 @@ com a tool `write`. É a **única** gravação permitida.
 - **Conteúdo**: o plano exibido, sem a linha do prompt de confirmação, precedido
   pelo bloco de frontmatter (`implemented: false` / `implemented_at: null`) e por
   um cabeçalho curto com o timestamp do `date` e o modo (`plan-zed`).
-- **Proibido** gravar fora de `.plans/`. Se a gravação for negada pela
-  permissão `edit: ask`, reporte o fato e pare — não insista.
+- **Proibido** gravar fora de `.plans/`. Se a gravação for negada, reporte e
+  pare — não tente outro caminho.
 
 ---
 

@@ -152,21 +152,12 @@ Com a confirmação `Sim`, grave o plano com a tool `write`:
   Perguntas em aberto), precedido do bloco de frontmatter
   (`implemented: false` / `implemented_at: null`) e de um cabeçalho curto com o
   timestamp do `date` e o modo (`interrogatory`).
-- **Proibido** gravar fora de `.plans/`. Se o `edit: ask` negar, reporte e pare.
+- **Proibido** gravar fora de `.plans/`. Se a gravação for negada, reporte e pare.
 
-### Preview do plano (sempre perguntar)
+### Preview do plano
 
-Depois de persistir o plano, pergunte ao usuário se ele quer o preview em
-Markdown — **sempre pela tool `question`**:
-
-- **Pergunta**: `Deseja abrir o preview do plano em Markdown?`
-- **Header**: `Preview?`
-- **Opções**: `Sim` e `Não` (resposta livre habilitada).
-
-Se `Sim`: chame `MDPreview` com `action: open` e `file: .plans/<arquivo>.md`
-(abre o navegador com live reload) e informe a URL na resposta final. Se o plano
-não foi persistido, use `MDPreview` com `action: register`, `content` = plano e
-`slug` curto. Com `Não`, apenas informe o caminho do arquivo.
+Não é seu: quem despachou (ou o `AGENTS.md`) pergunta e abre com `MDPreview`.
+Informe apenas o caminho do plano persistido.
 
 ## Exemplo
 
