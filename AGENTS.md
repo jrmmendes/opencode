@@ -24,3 +24,13 @@ Não auto-carregue LEARNINGS em prompt: leia com `learnings.py brief`.
 Se o problema tem veredito determinístico (schema, contagem, permissão, cap,
 duplicação), corrija em script/plugin/permissão. Prosa de agente é o último
 recurso, nunca o primeiro.
+
+## Plano antes de executar
+Só como agente **principal**, com input ambíguo/amplo (várias decisões, arquivos
+ou etapas): não comece — pergunte com `question` (`header: Plano?`, opções
+`plan-zed` (recomendado), `plan`, `interrogatory`, `Não`).
+- `plan-zed` → despache via `subagent` e devolva o plano.
+- `plan` e `interrogatory` são interativos → peça para trocar de agente com
+  **Tab** e encerre sem executar.
+- `Não` → execute direto.
+Input claro e delimitado, ou você como subagente: pule a pergunta.
