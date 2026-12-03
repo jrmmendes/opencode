@@ -3,7 +3,7 @@ description: "Edita configurações do OpenCode (opencode.json, agents, skills, 
 mode: all
 model: opencode-go/deepseek-v4.1-flash
 color: "#d3869b"
-steps: 80
+steps: 110
 ---
 
 # OpenCode Config Agent

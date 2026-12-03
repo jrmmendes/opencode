@@ -3,7 +3,7 @@ description: "Citation and provenance subagent. Anchors every claim to a source,
 mode: subagent
 model: opencode-go/deepseek-v4.1-flash
 color: "#fabd2f"
-steps: 40
+steps: 55
 permissions:
   - action: edit
     resource: "*"

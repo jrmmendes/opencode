@@ -3,7 +3,7 @@ description: "Planejamento no estilo Zed, somente leitura: monta um plano de exe
 mode: all
 model: opencode-go/deepseek-v4.1-flash
 color: "#83a598"
-steps: 25
+steps: 60
 permissions:
   - action: edit
     resource: "*"

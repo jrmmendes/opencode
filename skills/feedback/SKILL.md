@@ -60,6 +60,7 @@ Scripts:
 | `step_classify.py` | classifica cada tool step em `target`/`analysis`/`paperwork`/`unknown` (regras em `step_rules.json`) |
 | `run_report.py` | run classificado → `.feedbacks/runs/<id>.json` + `index.jsonl`, com no máximo uma `system_fix` |
 | `harness_cost.py` | custo always-on em bytes: `AGENTS.md` + system de agente + descrições de skill + duplicações |
+| `steps_stats.py` | distribuição de steps **por request** por agente (p50/p90/p95) para dimensionar `steps` com dado |
 
 ## Classificação de steps (o que o relatório não contava)
 

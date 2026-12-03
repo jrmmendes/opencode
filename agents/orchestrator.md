@@ -3,7 +3,7 @@ description: "Agente padrão de delegação: decompõe o pedido, despacha subage
 mode: primary
 model: opencode-go/deepseek-v4.1-flash
 color: "#fe8019"
-steps: 12
+steps: 20
 permissions:
   - action: edit
     resource: "*"
