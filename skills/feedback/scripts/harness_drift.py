@@ -15,7 +15,7 @@ import json
 import re
 from pathlib import Path
 
-WRAPPER_RE = re.compile(r"run the `/[a-z0-9-]+`", re.I)
+WRAPPER_RE = re.compile(r"^run the `/[a-z0-9-]+`", re.I)
 CMD_REF_RE = re.compile(r"`/([a-z0-9-]+)`")
 DESC_LIMIT = 400
 SHORT_SKILL_LINES = 25
@@ -74,9 +74,9 @@ def main(argv=None):
         desc = description(front)
         if len(desc) > DESC_LIMIT:
             issues.append(f"{sid}: description {len(desc)} > {DESC_LIMIT} chars")
-        if WRAPPER_RE.search(body):
+        if any(WRAPPER_RE.search(ln) for ln in body.splitlines() if not ln.lstrip().startswith(("|", "`", ">"))):
             issues.append(f"{sid}: wrapper ('Run the /...') — procedimento deve viver no comando")
-        if not has_scripts and skills[sid]["lines"] < SHORT_SKILL_LINES and not WRAPPER_RE.search(body):
+        if not has_scripts and skills[sid]["lines"] < SHORT_SKILL_LINES and not any(WRAPPER_RE.search(ln) for ln in body.splitlines() if not ln.lstrip().startswith(("|", "`", ">"))):
             warnings.append(f"{sid}: {skills[sid]['lines']} linhas sem scripts/ — skill ou stub?")
 
     commands = {}

@@ -73,8 +73,8 @@ KDE Plasma 6 workstation.
   `draft`, `autoresearch`, `summarize`, `log`) plus `/feedback`. The research
   commands are thin leaves: slug, artifact layout and the verification ladder
   live once in the `research-run` skill.
-- **Skills** (18, loaded on demand): harness (`feedback`, `learnings`,
-  `review-agent-config`, `independent-review`), repo/workflow (`consume-plans`,
+- **Skills** (19, loaded on demand): harness (`feedback`, `learnings`,
+  `review-agent-config`, `independent-review`, `harness-optimize`), repo/workflow (`consume-plans`,
   `codebase-research`, `repo-build-agent`, `github-release`), research
   (`research-run` + `references/rlm.md`, `alpha-research`, `pdf-explore`, `eli5`,
   `docker`, `preview`, `session-search`), desktop (`fedora-kde`,

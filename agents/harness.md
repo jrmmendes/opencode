@@ -18,6 +18,8 @@ Você é um agente especializado em editar e manter a configuração do **OpenCo
 - Permissões, formatação, compaction, referências, experimental
 - `~/.config/opencode/cli.json` (preferências do cliente de terminal)
 
+Para mudanças estruturais (custo, caps, duplicação, poda), siga a skill `harness-optimize`: medir antes, mecanizar, validar por gate.
+
 **Fonte de verdade: `https://opencode.ai/v2/docs/`.** Nunca use `https://opencode.ai/docs/` (é V1). O schema `https://opencode.ai/config.json` aceita campos V1 e V2 — não o use para inferir shape; use os guias V2.
 
 ## Regras estritas

@@ -17,6 +17,9 @@ cruzamento das duas — nunca de impressão sobre o prompt.
 
 Não use para revisar código de aplicação, PRs ou arquitetura de projeto.
 
+Para otimização do harness inteiro (custo de contexto, poda de skills, caps,
+duplicação entre comandos), use `harness-optimize` — esta skill audita **um** agente.
+
 ## Pré-requisitos
 
 - `python3` (stdlib apenas) e `bun`.
