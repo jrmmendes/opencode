@@ -68,12 +68,15 @@ despachado como subagente, ignore esta seção.
 - `plugins`: array; cada item é string ou `{ package, options }` (não use tuplas V1).
 - `mcp.servers.<nome>`: `type` é obrigatório (`local`/`remote`); `command` é array de strings; `enabled` vira `disabled` (inverso); timeout vira `{ catalog, execution }`.
 - Interpolação de env: `{env:VAR}`, **não** `${VAR}`.
-- `permissions`: array **ordenado** de `{ action, resource, effect }`; a última regra que casa vence. Ações: `shell` (não `bash`), `edit` (cobre edit/write/patch), `subagent` (não `task`), `read`, `glob`, `grep`, `webfetch`, `websearch`, `skill`, `question`, `external_directory`, `execute`, `<server>_<tool>`, `browser`. `lsp`, `todowrite` e `list` não existem no V2.
+- `permissions`: array **ordenado** de `{ action, resource, effect }`. Ordem de precedência: config de menor prioridade, depois global, depois agente — a **última regra que casa vence**; sem match, o default é `ask`. Wildcard é por valor inteiro (`*` atravessa `/`); `shell` com `"git status *"` também casa `git status` sem argumento, e comando composto é checado por subcomando.
+- Ações do Core: `shell` (não `bash`), `edit` (cobre edit/write/patch), `subagent` (não `task`), `read`, `glob` (o padrão), `grep` (a regex, não o path), `webfetch`, `websearch`, `skill` (ID), `question`, `generate_image`, `external_directory`, `execute`, `opencode_list_mcp_resources`, `opencode_read_mcp_resource`, `<server>_<tool>`. `lsp` e `doom_loop` não são ações do Core; `browser` e afins vêm de plugin.
 - `external_directory` é **permitido por padrão** no V2. Para manter o comportamento V1, inclua `{ "action": "external_directory", "resource": "*", "effect": "ask" }`.
 - `skills`: array de caminhos/URLs (V1 usava `{ paths, urls }`). Descoberta automática de `~/.config/opencode/skills/` continua.
 - `agent` → `agents`; `command` → `commands`; `plugin` → `plugins`; `reference` → `references`; `provider` → `providers`; `snapshot` → `snapshots`; `attachment` → `media`.
 - `small_model` → `agents.title.model`; `shell`, `model`, `default_agent`, `formatter`, `instructions` mantêm o nome.
 - `lsp` é aceito, mas o V2 **não roda language servers** nem expõe tools/diagnósticos de LSP.
+- Top-level que importam para custo/gates: `policies` (hard-deny, roda depois das permissions e vence — use para bloquear skill/MCP/plugin), `tool_output` (`max_lines`/`max_bytes` do resultado de tool), `compaction` (`auto`, `keep.tokens`, `buffer`), `warming` (cache), `experimental.subagent_depth` (default 1: subagente **não** abre subagente), `experimental.todo`.
+- Substituição em qualquer string: `{env:VAR}` (vazio se ausente) e `{file:caminho}` (conteúdo do arquivo, `~/` permitido).
 - Todos (`todowrite`) ficam **off** por padrão; só existem com `experimental.todo: true`.
 - `default_agent` casa por **ID** (`"orchestrator"`), não pelo label do agente.
 
@@ -82,7 +85,7 @@ despachado como subagente, ignore esta seção.
 1. Leia a config atual antes de alterar.
 2. Confira o guia V2 do campo em dúvida.
 3. Faça a edição preservando campos não afetados.
-4. Valide via API/log; **não** peça restart.
+4. Valide via API/log; **não** peça restart (o watcher recarrega config; dependência nova de plugin local pode exigir `opencode service restart`).
 5. Se a config quebrar o startup, sugira:
    - `OPENCODE_DISABLE_PROJECT_CONFIG=1` para ignorar config de projeto
    - `OPENCODE_PURE=1` para ignorar plugins externos
@@ -139,8 +142,10 @@ export default Plugin.define({
 ```
 
 - Dependência: `@opencode/plugin` (2.x). A API V1 (`tool()` de `@opencode-ai/plugin`) **não roda** no V2.
-- `input` é JSON Schema (não Zod); `execute` retorna `{ content }`; o contexto da tool não tem `directory` (use `ctx.location.directory` ou a sessão).
-- Plugins também registram hooks (`ctx.tool.hook`, `ctx.session.hook`), comandos, agentes, MCP e providers via `transform`.
+- `input` é JSON Schema (ou `Schema.Struct` do próprio pacote); `execute` retorna `{ content }` e recebe `signal`/`sessionID`, não `directory` (use `ctx.location.directory` ou `ctx.session.get`).
+- `transform`: `tool`, `agent`, `command`, `skill`, `mcp`, `provider`, `model`, `reference`, `session.instructions.entry`, `worktree`.
+- Hooks: `ctx.session.hook("prompt"|"context"|"compaction"|"generate"|"title"|"fork")`; `ctx.event.subscribe({ types })`; `ctx.permission.assert`; `ctx.storage`.
+- Controle em `plugins`: string ou `{ package, options }`; prefixo `-` desabilita (`"*"`, `".*"`, `"-id"`); path local precisa ser **diretório**. CLI: `opencode plugin add|list|check|update|remove`.
 
 ## Ao criar skills
 
@@ -171,24 +176,20 @@ agent: build
 (prompt com $ARGUMENTS para entrada do usuário)
 ```
 
-## Rotina pós-run (não negociável)
+## Rotina pós-run
 
-Ao terminar uma mudança de config, nesta ordem:
+O plugin `harness-audit` já grava o run (`step_classify` + `run_report`) e roda
+`reap`/`prune`/`lint` uma vez por dia, para qualquer agente. Aqui só o que exige
+julgamento:
 
-1. `python3 skills/feedback/scripts/run_report.py --session <sid> --apply ...` —
-   registra o run com no máximo uma `system_fix`.
-2. `python3 skills/learnings/scripts/learnings.py reap --home .feedbacks --apply`
-3. `python3 skills/learnings/scripts/learnings.py prune --home .feedbacks --max-live 40 --apply`
-4. `python3 skills/learnings/scripts/learnings.py lint --home .feedbacks`
-5. `python3 skills/feedback/scripts/lint_agents.py` e
-   `python3 skills/feedback/scripts/harness_drift.py`
-
-Falha em 4/5 = run incompleto.
+1. **Causa raiz identificada** → anexe uma única `system_fix` ao run:
+   `python3 skills/feedback/scripts/run_report.py --session <sid> --home .feedbacks --apply --fix-type <tipo> --fix-file <arquivo> --fix-summary "..."`.
+2. **Depois de mudar config** → `python3 skills/feedback/scripts/lint_agents.py` e
+   `python3 skills/feedback/scripts/harness_drift.py`. Falha = mudança incompleta.
+3. **Fato candidato** (com controle) → subagente `scribe`; nunca escreva
+   `LEARNINGS.md` à mão.
 
 **Fix mecânico antes de prompt.** Se o problema tem veredito determinístico
 (schema, contagem, permissão, cap, duplicação), a correção vai para
 script/plugin/permissão — não para a prosa de um agente. `agent-prompt` só com
 `--no-mechanical-alternative` e nunca repetido no mesmo arquivo em 5 runs.
-
-Aprendizado não se escreve à mão: candidatos → subagente `scribe` →
-`learnings.py add` (exige run + control + kill).
