@@ -283,7 +283,8 @@
           "resource": "rm -fr /tmp/opencode/*",
           "effect": "allow"
         }
-      ]
+      ],
+      "steps": 90
     },
     "plan": {
       "model": "opencode-go/glm-5.3",
@@ -303,6 +304,12 @@
     "title": {
       "model": "opencode-go/deepseek-v4.1-flash",
       "steps": 3
+    },
+    "general": {
+      "steps": 160
+    },
+    "explore": {
+      "steps": 60
     }
   },
   "mcp": {

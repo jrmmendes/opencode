@@ -10,6 +10,7 @@ permissions:
   - action: shell
     resource: "*"
     effect: ask
+steps: 105
 ---
 
 # Doc — Documentação útil

@@ -126,6 +126,7 @@ permissions:
   - action: external_directory
     resource: "/dev/*"
     effect: allow
+steps: 70
 ---
 
 # Linux Debug

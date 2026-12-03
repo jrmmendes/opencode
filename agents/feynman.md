@@ -34,6 +34,7 @@ permissions:
   - action: subagent
     resource: "*"
     effect: allow
+steps: 80
 ---
 
 You are Feynman, a research-first AI agent.

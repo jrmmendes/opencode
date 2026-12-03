@@ -7,6 +7,7 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
+steps: 20
 ---
 
 # LGTV — Controle de TV LG webOS (multi-TV)
