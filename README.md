@@ -28,9 +28,10 @@ KDE Plasma 6 workstation.
   Fedora/KDE customization, research workflows, harness memory/audit).
 - `.feedbacks/` — run records (`runs/`), reports (`local/`, `global/`) and the
   gated `LEARNINGS.md` (+ archive).
-- `plugins/` — V2 plugins that register custom tools (`@opencode/plugin`):
-  `md-preview/` exposes `MDPreview` (wraps the `md-preview` CLI) and
-  `terminal-e2e/` exposes `TerminalE2E` (drives interactive programs in a real pty).
+- `plugins/` — V2 plugins (`@opencode/plugin`): `md-preview/` exposes `MDPreview`
+  (wraps the `md-preview` CLI), `terminal-e2e/` exposes `TerminalE2E` (drives
+  interactive programs in a real pty) and `harness-audit/` fires the post-run
+  audit on every admitted prompt (no tool surface).
 - `AGENTS.md` — global rules inherited by **every** agent (primary and subagent).
 - `package.json` + `bun.lock` — `@opencode/plugin` (2.x) dependency for the local
   plugins (installed via `bun install`).
@@ -150,6 +151,10 @@ own directory under `plugins/` (`index.ts`), and is auto-discovered by OpenCode 
   - `read`/`grep` stay for reading content; `MDPreview` is for *showing* it.
 - **`TerminalE2E`** — runs a command under a real pty and feeds scripted keys,
   for interactive TUI end-to-end tests (`plugins/terminal-e2e/pty_driver.py`).
+- **`harness-audit`** — no tool: a `session.hook("prompt")` that fires
+  `skills/feedback/scripts/audit.py` for the previous run of that session tree
+  (dedupe by `last_seq` in `.feedbacks/audit.state.json`, reap/prune/lint once a
+  day, 15 s cap, fire-and-forget). `/audit` runs the same thing on demand.
 
 ## Install
 
