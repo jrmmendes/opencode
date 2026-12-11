@@ -1,27 +1,30 @@
 ---
 description: Fecha o loop de auditoria agora — classifica o run atual, grava o registro e mantém os learnings (reap/prune/lint).
+agent: orchestrator
 ---
-Rode a auditoria deste run e reporte em 5 linhas.
+
+Feche o loop de auditoria deste run. **Não** rode `audit.py`, shell, `read`,
+`glob` nem `grep` inline: quem executa é o subagente `audit`.
 
 Pedido do usuário (pode vir vazio): $ARGUMENTS
 
-```bash
-SID="${OPENCODE_SESSION_ID:-}"
-python3 ~/.config/opencode/skills/feedback/scripts/audit.py \
-  --session "$SID" --home .feedbacks --force
-```
+Despache **um** `subagent` com `agent: audit` e passe, no prompt:
 
-Depois:
+- `session=$OPENCODE_SESSION_ID` (se o valor estiver vazio, passe
+  `session=auto`; nunca passe string vazia);
+- `directory=<diretório do projeto atual>`;
+- `pedido=$ARGUMENTS`.
 
-1. Leia `.feedbacks/runs/<SID>.json` e informe: `steps` por categoria,
-   `target_share`, `paperwork_share`, `context_reload_ratio`,
-   `tokens_per_target_step` e as anomalias.
-2. Se houver anomalia com veredito mecânico (`no-priming`, `permission-denied`,
-   `repeat-read`, `unknown`), proponha **uma** correção de sistema (script,
-   permissão, cap, schema) — não prosa de agente. Para registrar o run com fix:
-   `run_report.py --session "$SID" --home .feedbacks --apply --fix-type <tipo>
-   --fix-file <arquivo> --fix-summary "<o que mudou>"`.
-3. Se o run produziu um fato candidato (com controle), entregue ao subagente
-   `scribe` — não escreva `LEARNINGS.md` à mão.
-4. Saída final: números + a anomalia principal + a correção proposta. Sem narração
-   do processo.
+O subagente resolve a sessão para a **raiz** (via `OPENCODE_SESSION_ID` quando
+`auto`), roda `audit.py --session auto --home .feedbacks --force`, lê
+`.feedbacks/runs/<root>.json` e devolve as 5 linhas: steps por categoria,
+`target_share`/`paperwork_share`, `context_reload_ratio`/
+`tokens_per_target_step`, anomalias e a anomalia principal.
+
+Ao receber o retorno:
+
+1. Devolva as 5 linhas ao usuário, sem narração do processo.
+2. Se o subagente propuser um `system_fix` mecânico, ele já foi registrado com
+   `run_report.py --apply`; não reaplique.
+3. Se houver um candidato de learning (`claim`, `run`, `control`, `kill`),
+   entregue ao subagente `scribe` — não escreva `LEARNINGS.md` à mão.

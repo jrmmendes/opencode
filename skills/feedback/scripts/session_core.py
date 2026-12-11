@@ -17,6 +17,7 @@ Both ``skills/feedback/scripts/session_scan.py`` and
 from __future__ import annotations
 
 import json
+import os
 import re
 import sqlite3
 import sys
@@ -430,6 +431,22 @@ def root_of(con, session_id):
             return current
         current = meta["parent_id"]
     return current
+
+
+def resolve_root(con, value, env_var="OPENCODE_SESSION_ID"):
+    """Resolve a CLI ``--session`` value to a root session id.
+
+    ``None``, ``""`` and ``auto`` fall back to ``env_var`` (the session id
+    OpenCode exports to tool shells). A child session is walked up to its root.
+    Returns ``None`` when no id is available; callers must not write records in
+    that case.
+    """
+    sid = (value or "").strip()
+    if sid.lower() in ("", "auto"):
+        sid = (os.environ.get(env_var) or "").strip()
+    if not sid:
+        return None
+    return root_of(con, sid)
 
 
 def session_tree(con, root_id):

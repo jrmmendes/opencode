@@ -26,7 +26,8 @@ BASE_ACTIONS = {
     "browser", "list", "lsp", "todowrite", "task",
 }
 V1_ONLY = {"name", "permission", "tools", "temperature", "prompt", "disable", "maxSteps", "top_p"}
-REQUIRED_STEPS = {"orchestrator", "plan-zed", "reviewer", "verifier", "researcher", "prover", "scribe"}
+REQUIRED_STEPS = {"plan-zed", "reviewer", "verifier", "researcher", "prover", "scribe", "audit"}
+# orchestrator fica fora: é sessão longa por design, sem cap de chamadas.
 DESC_LIMIT = 400
 
 

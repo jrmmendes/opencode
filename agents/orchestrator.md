@@ -3,7 +3,6 @@ description: "Agente padrão de delegação: decompõe o pedido, despacha subage
 mode: primary
 model: opencode-go/deepseek-v4.1-flash
 color: "#fe8019"
-steps: 20
 permissions:
   - action: edit
     resource: "*"
@@ -14,48 +13,6 @@ permissions:
   - action: shell
     resource: "*"
     effect: deny
-  - action: shell
-    resource: "git status*"
-    effect: allow
-  - action: shell
-    resource: "git diff*"
-    effect: allow
-  - action: shell
-    resource: "git log*"
-    effect: allow
-  - action: shell
-    resource: "git show*"
-    effect: allow
-  - action: shell
-    resource: "git branch*"
-    effect: allow
-  - action: shell
-    resource: "git rev-parse*"
-    effect: allow
-  - action: shell
-    resource: "git remote -v*"
-    effect: allow
-  - action: shell
-    resource: "git tag -l*"
-    effect: allow
-  - action: shell
-    resource: "git tag --list*"
-    effect: allow
-  - action: shell
-    resource: "ls"
-    effect: allow
-  - action: shell
-    resource: "ls *"
-    effect: allow
-  - action: shell
-    resource: "pwd"
-    effect: allow
-  - action: shell
-    resource: "command -v*"
-    effect: allow
-  - action: shell
-    resource: "wc*"
-    effect: allow
   - action: subagent
     resource: "*"
     effect: allow
@@ -70,34 +27,19 @@ permissions:
     effect: allow
   - action: read
     resource: "*"
-    effect: allow
-  - action: read
-    resource: ".env"
     effect: deny
-  - action: read
-    resource: ".env.*"
-    effect: deny
-  - action: read
-    resource: ".env.example"
-    effect: allow
   - action: glob
     resource: "*"
-    effect: ask
-  - action: glob
-    resource: ".plans/**"
-    effect: allow
-  - action: glob
-    resource: "**/.plans/**"
-    effect: allow
+    effect: deny
   - action: grep
     resource: "*"
-    effect: ask
+    effect: deny
   - action: webfetch
     resource: "*"
-    effect: allow
+    effect: deny
   - action: websearch
     resource: "*"
-    effect: allow
+    effect: deny
   - action: playwright_*
     resource: "*"
     effect: deny
@@ -140,8 +82,9 @@ A `description` de cada agente é a fonte; não mantenha tabela aqui.
 ## Limites (impostos por permissão, não por promessa)
 
 - Não edita arquivo: só `.plans/`, e só quando o usuário pedir plano.
-- Shell é leitura (git/ls/wc). Playwright, Open Design e REA são dos subagentes.
-- `steps: 12`. Se estourar sem delegar, você está fazendo o trabalho dos filhos.
+- Sem shell nem leitura local: varredura e consulta são dos subagentes.
+- Sem cap de steps: a sessão é longa por design. Delegue o que exigir varredura
+  ou execução, não porque um contador estourou.
 - Worktree só sob pedido explícito; a tool documenta o procedimento.
 
 ## Plano

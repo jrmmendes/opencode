@@ -87,6 +87,70 @@ def command_of(part):
     return inp.get("command") or inp.get("cmd") or ""
 
 
+LOCAL_TOOLS = {"read", "glob", "grep", "shell", "webfetch", "websearch", "execute", "edit", "write", "patch"}
+GATE_BLOCKS = ("no-priming:", "repeat-read:")
+LEARNINGS_PATHS = (".feedbacks/LEARNINGS.md", ".feedbacks/LEARNINGS.archive.md")
+
+
+def is_permission_denied(part):
+    err = error_text(part).lower()
+    return "permission" in err and "denied" in err
+
+
+def is_blocked(part):
+    """Denied by a permission rule or by the harness gate (no-priming / repeat-read)."""
+    if (part.get("status") or "").lower() != "error":
+        return False
+    err = error_text(part).lower()
+    return is_permission_denied(part) or any(marker in err for marker in GATE_BLOCKS)
+
+
+def priming_counts(parts, first_subagent):
+    """Local *work* before priming, plus the raw count of blocked attempts."""
+    window = parts if first_subagent is None else parts[:first_subagent]
+    local = 0
+    blocked = 0
+    for part in window:
+        if part["tool"] not in LOCAL_TOOLS:
+            continue
+        if is_blocked(part):
+            blocked += 1
+        else:
+            local += 1
+    return local, blocked
+
+
+def is_expected_denial(part, root):
+    """Known, auditable denials: LEARNINGS.md writes and .env reads."""
+    if not is_permission_denied(part):
+        return False
+    tool = part["tool"]
+    path = norm_path(path_of(part), root)
+    if not path:
+        return False
+    if tool in {"write", "edit", "patch"}:
+        return any(path == suffix or path.endswith("/" + suffix) for suffix in LEARNINGS_PATHS)
+    if tool == "read":
+        base = path.rsplit("/", 1)[-1]
+        return base == ".env" or (base.startswith(".env.") and base != ".env.example")
+    return False
+
+
+def is_abort(part):
+    if (part.get("status") or "").lower() != "error":
+        return False
+    err = error_text(part).lower()
+    return "abort" in err or (part["tool"] == "question" and "dismiss" in err)
+
+
+def is_expected_abort(part):
+    """The user dismissing a question is not a tool abort."""
+    if part["tool"] != "question":
+        return False
+    err = error_text(part).lower()
+    return "abort" in err or "dismiss" in err
+
+
 def classify(parts, rules, root, targets):
     target_res = [glob_to_re(t) for t in targets]
     repeated = Counter()
@@ -148,7 +212,11 @@ def classify(parts, rules, root, targets):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Classify a run's steps.")
-    ap.add_argument("--session", required=True, help="root session id")
+    ap.add_argument(
+        "--session",
+        default="auto",
+        help="root/child session id, or 'auto' (default) to use OPENCODE_SESSION_ID",
+    )
     ap.add_argument("--db", default=sc.DEFAULT_DB)
     ap.add_argument("--rules", default=str(Path(__file__).with_name("step_rules.json")))
     ap.add_argument("--targets", nargs="*", default=None, help="declared target globs")
@@ -159,7 +227,9 @@ def main(argv=None):
     rules = load_rules(args.rules)
     con = sc.connect(args.db)
     sc.ensure_supported(con)
-    root = args.session
+    root = sc.resolve_root(con, args.session)
+    if not root:
+        raise SystemExit("step_classify: no session (--session auto and OPENCODE_SESSION_ID empty)")
     ids = sc.session_tree(con, root)
     meta = sc.load_meta(con, [root]).get(root) or {}
     root_dir = meta.get("directory") or ""
@@ -198,19 +268,46 @@ def main(argv=None):
                 tokens[key] += row["tokens"].get(key, 0)
 
     anomalies = []
-    local_before = first_subagent if first_subagent is not None else total
+    local_before, blocked_before = priming_counts(parts, first_subagent)
     if local_before > 3:
-        anomalies.append({"kind": "no-priming", "ref": str(local_before), "detail": "local calls before first subagent"})
+        anomalies.append(
+            {
+                "kind": "no-priming",
+                "ref": str(local_before),
+                "detail": f"local calls before first subagent (blocked_before_priming={blocked_before})",
+                "blocked_before_priming": blocked_before,
+            }
+        )
     repeats = Counter(s["path"] for s in steps if s["category"] == "paperwork" and s["rule"] == "paperwork-repeat-read")
     if repeats:
         worst = repeats.most_common(1)[0]
         anomalies.append({"kind": "repeat-read", "ref": str(worst[1]), "detail": worst[0]})
-    denied = sum(1 for p in parts if "permission" in error_text(p).lower() and "denied" in error_text(p).lower())
-    if denied:
-        anomalies.append({"kind": "permission-denied", "ref": str(denied), "detail": "tool errors blocked by permissions"})
-    aborted = sum(1 for p in parts if p.get("status") == "error" and "abort" in error_text(p).lower())
-    if aborted:
-        anomalies.append({"kind": "aborted", "ref": str(aborted), "detail": "aborted tool calls"})
+    denied_raw = sum(1 for p in parts if is_permission_denied(p))
+    denied_expected = sum(1 for p in parts if is_expected_denial(p, root_dir))
+    denied_unexpected = denied_raw - denied_expected
+    if denied_unexpected:
+        anomalies.append(
+            {
+                "kind": "permission-denied",
+                "ref": str(denied_unexpected),
+                "detail": f"unexpected denials (denied_raw={denied_raw}, denied_expected={denied_expected})",
+                "denied_raw": denied_raw,
+                "denied_expected": denied_expected,
+            }
+        )
+    aborted_raw = sum(1 for p in parts if is_abort(p))
+    aborted_expected = sum(1 for p in parts if is_expected_abort(p))
+    aborted_unexpected = aborted_raw - aborted_expected
+    if aborted_unexpected:
+        anomalies.append(
+            {
+                "kind": "aborted",
+                "ref": str(aborted_unexpected),
+                "detail": f"unexpected aborts (aborted_raw={aborted_raw}, aborted_expected={aborted_expected})",
+                "aborted_raw": aborted_raw,
+                "aborted_expected": aborted_expected,
+            }
+        )
     if counts["unknown"]:
         anomalies.append({"kind": "unknown", "ref": str(counts["unknown"]), "detail": "steps matched no rule"})
 
@@ -237,6 +334,12 @@ def main(argv=None):
         "tokens_per_target_step": round(
             (tokens["input"] + tokens["output"] + tokens["cache_read"]) / max(1, counts["target"]), 1
         ),
+        "local_before_priming": local_before,
+        "blocked_before_priming": blocked_before,
+        "denied_raw": denied_raw,
+        "denied_expected": denied_expected,
+        "aborted_raw": aborted_raw,
+        "aborted_expected": aborted_expected,
         "anomalies": anomalies,
     }
     if args.steps:
