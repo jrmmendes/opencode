@@ -316,31 +316,11 @@
     "servers": {
       "playwright": {
         "type": "local",
-        "command": [
-          "npx",
-          "@playwright/mcp@latest"
-        ]
-      },
-      "open-design": {
-        "type": "local",
-        "command": [
-          "{env:OPEN_DESIGN_NODE}",
-          "{env:OPEN_DESIGN_CLI}",
-          "mcp"
-        ],
-        "environment": {
-          "OD_DATA_DIR": "{env:OD_DATA_DIR}",
-          "OD_SIDECAR_IPC_PATH": "{env:OD_SIDECAR_IPC_PATH}"
-        }
+        "command": ["npx", "@playwright/mcp@latest"]
       },
       "rea": {
         "type": "local",
-        "command": [
-          "npx",
-          "-y",
-          "rea-agents@6.4.0",
-          "mcp"
-        ],
+        "command": ["npx", "-y", "rea-agents@6.4.0", "mcp"],
         "environment": {
           "HOPPER_LAUNCHER_PATH": "/opt/hopper/bin/Hopper"
         }

@@ -117,7 +117,7 @@ permissions:
   - action: external_directory
     resource: "/dev/*"
     effect: allow
-steps: 75
+steps: 1000
 ---
 
 # Reverse — Engenharia Reversa com REA

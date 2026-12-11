@@ -1,7 +1,7 @@
 ---
 description: Research-first agent. Investigates with primary sources, compares evidence, runs experiments and delivers reproducible Markdown artifacts under `<slug>/`. Use for deep research, literature reviews, paper writing, paper-vs-code audits and replication workflows.
 mode: primary
-model: opencode-go/kimi-k2.7-code
+model: opencode-go/deepseek-v4.1-flash
 color: "#b8bb26"
 permissions:
   - action: edit
