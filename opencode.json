@@ -316,11 +316,11 @@
     "servers": {
       "playwright": {
         "type": "local",
-        "command": ["npx", "@playwright/mcp@latest"]
+        "command": ["vp", "dlx", "@playwright/mcp@latest"]
       },
       "rea": {
         "type": "local",
-        "command": ["npx", "-y", "rea-agents@6.4.0", "mcp"],
+        "command": ["vp", "dlx", "rea-agents@6.4.0", "mcp"],
         "environment": {
           "HOPPER_LAUNCHER_PATH": "/opt/hopper/bin/Hopper"
         }
