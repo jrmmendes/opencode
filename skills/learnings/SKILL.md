@@ -62,6 +62,7 @@ python3 $L add --home .feedbacks --scope global --kind workflow \
 python3 $L lint   --home .feedbacks
 python3 $L reap   --home .feedbacks --apply
 python3 $L prune  --home .feedbacks --max-live 40 --apply
+python3 $L normalize --home .feedbacks --apply   # /home/<user> -> ~
 python3 $L brief  --home .feedbacks --kind workflow --max 10
 ```
 

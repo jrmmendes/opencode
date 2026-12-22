@@ -33,31 +33,16 @@ permissions:
     resource: "python3 ~/.config/opencode/skills/feedback/scripts/audit.py*"
     effect: allow
   - action: shell
-    resource: "python3 /home/mendes/.config/opencode/skills/feedback/scripts/audit.py*"
-    effect: allow
-  - action: shell
     resource: "python3 ~/.config/opencode/skills/feedback/scripts/run_report.py*"
-    effect: allow
-  - action: shell
-    resource: "python3 /home/mendes/.config/opencode/skills/feedback/scripts/run_report.py*"
     effect: allow
   - action: shell
     resource: "python3 ~/.config/opencode/skills/feedback/scripts/step_classify.py*"
     effect: allow
   - action: shell
-    resource: "python3 /home/mendes/.config/opencode/skills/feedback/scripts/step_classify.py*"
-    effect: allow
-  - action: shell
     resource: "python3 ~/.config/opencode/skills/feedback/scripts/harness_cost.py*"
     effect: allow
   - action: shell
-    resource: "python3 /home/mendes/.config/opencode/skills/feedback/scripts/harness_cost.py*"
-    effect: allow
-  - action: shell
     resource: "python3 ~/.config/opencode/skills/learnings/scripts/learnings.py*"
-    effect: allow
-  - action: shell
-    resource: "python3 /home/mendes/.config/opencode/skills/learnings/scripts/learnings.py*"
     effect: allow
   - action: read
     resource: "*"
@@ -93,9 +78,6 @@ permissions:
     resource: "~/.config/opencode/**"
     effect: allow
   - action: glob
-    resource: "/home/mendes/.config/opencode/**"
-    effect: allow
-  - action: glob
     resource: ".plans/**"
     effect: deny
   - action: glob
@@ -112,9 +94,6 @@ permissions:
     effect: allow
   - action: grep
     resource: "~/.config/opencode/**"
-    effect: allow
-  - action: grep
-    resource: "/home/mendes/.config/opencode/**"
     effect: allow
   - action: grep
     resource: ".plans/**"

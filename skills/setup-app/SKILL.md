@@ -1,6 +1,6 @@
 ---
 name: setup-app
-description: Configura e estrutura apps Expo/React Native com vite-plus (`vp`), Feature-Sliced Design v2.1 e gera `ARCHITECTURE.md`; opcionalmente consome/extrai design system em pacote irmão (`@mnds/design-system-rn`) sob solicitação (stack, configs, árvore FSD, kit de UI, persistência e gates). Use ao iniciar app Expo/React Native, configurar `vp`/vite-plus, aplicar FSD em React Native, gerar/atualizar ARCHITECTURE.md, estruturar repo mobile ou portar protótipo para app; NÃO use para apps web sem Expo (use `feature-sliced-design`), nem para editar uma tela ou componente isolado.
+description: Configura apps Expo/React Native com vite-plus (`vp`), Feature-Sliced Design v2.1 e `ARCHITECTURE.md`; opcionalmente integra `@mnds/design-system-rn`. Use ao iniciar app Expo/RN, configurar `vp`, aplicar FSD em RN, gerar/atualizar ARCHITECTURE.md ou estruturar repo mobile. NÃO use para apps web (`feature-sliced-design`) nem para editar tela/componente isolado.
 ---
 
 # Expo + vite-plus + FSD — setup de app mobile
@@ -65,7 +65,7 @@ bundle, entrypoint web ou `index.html`; o bundle é `expo prebuild` + Metro/Grad
    `monochromeImage`.
 8. **`.gitignore`**: `node_modules/`, `.expo/`, `dist/`, `web-build/`,
    `expo-env.d.ts`, `.vite/`, `.vp/`, `coverage/`, `*.tsbuildinfo`,
-   `/android` e `/ios` gerados por `prebuild`, mais `docs/` e cada
+   `android/` e `ios/` gerados por `prebuild`, mais `docs/` e cada
    `prototype*/` (não versionar protótipo nem docs de trabalho).
 9. **`pnpm install`** e valide com `vp check` antes de escrever a primeira tela.
 10. **Copiar `ARCHITECTURE.md` padronizado** (obrigatório): copie

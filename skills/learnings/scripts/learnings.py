@@ -44,6 +44,12 @@ LINE_RE = re.compile(r"^- (L-[gr]-\d{4}) \| (.+)$")
 MAX_ADD_PER_RUN = 5
 MAX_LIVE = 40
 DB = "~/.local/share/opencode/opencode.db"
+HOME_PREFIX = str(Path.home())
+
+
+def normalize_home(text):
+    """Normaliza o prefixo do home para `~` (convenção do repo)."""
+    return text.replace(HOME_PREFIX, "~")
 
 
 class Fail(Exception):
@@ -192,9 +198,9 @@ def cmd_add(args):
             "date": args.date or date.today().isoformat(),
             "scope": args.scope,
             "kind": args.kind,
-            "claim": " ".join(args.claim.split()),
-            "run": f"run={run_ref} report={args.report}",
-            "control": f"control={args.control}",
+            "claim": normalize_home(" ".join(args.claim.split())),
+            "run": f"run={run_ref} report={normalize_home(args.report)}",
+            "control": f"control={normalize_home(args.control)}",
             "kill": f"kill={args.kill}",
             "hits": 0,
         }
@@ -335,6 +341,35 @@ def cmd_prune(args):
         fh.close()
 
 
+def cmd_normalize(args):
+    home, live_path, _, _ = paths(args.home)
+    fh = lock(home)
+    try:
+        rows = read_all(live_path, args.scope)
+        out, changed = [], 0
+        for raw in live_path.read_text(encoding="utf-8").splitlines():
+            if not raw.strip().startswith("- L-"):
+                out.append(raw)
+                continue
+            row = parse_line(raw)
+            new_line = render(row)
+            for key in ("claim", "run", "control", "kill"):
+                norm = normalize_home(row[key])
+                if norm != row[key]:
+                    row[key] = norm
+                    new_line = render(row)
+            check_row(row, args.scope)
+            if new_line != raw:
+                changed += 1
+            out.append(new_line)
+        print(f"linhas={len(rows)} alteradas={changed}")
+        if args.apply and changed:
+            live_path.write_text("\n".join(out) + "\n", encoding="utf-8")
+        return 0
+    finally:
+        fh.close()
+
+
 def cmd_brief(args):
     _, live_path, _, _ = paths(args.home)
     rows = read_all(live_path, args.scope)
@@ -377,6 +412,11 @@ def main(argv=None):
     prune.add_argument("--max-live", type=int, default=MAX_LIVE)
     prune.add_argument("--apply", action="store_true")
 
+    normalize = sub.add_parser("normalize")
+    normalize.add_argument("--home", default=".feedbacks")
+    normalize.add_argument("--scope", choices=sorted(SCOPES), default="global")
+    normalize.add_argument("--apply", action="store_true")
+
     brief = sub.add_parser("brief")
     brief.add_argument("--home", default=".feedbacks")
     brief.add_argument("--scope", choices=sorted(SCOPES), default="global")
@@ -385,7 +425,10 @@ def main(argv=None):
 
     args = ap.parse_args(argv)
     try:
-        return {"add": cmd_add, "lint": cmd_lint, "reap": cmd_reap, "prune": cmd_prune, "brief": cmd_brief}[args.cmd](args)
+        return {
+            "add": cmd_add, "lint": cmd_lint, "reap": cmd_reap, "prune": cmd_prune,
+            "normalize": cmd_normalize, "brief": cmd_brief,
+        }[args.cmd](args)
     except Fail as exc:
         print(f"erro[{exc.code}]: {exc}", file=sys.stderr)
         return exc.code
